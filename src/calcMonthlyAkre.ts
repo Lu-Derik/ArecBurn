@@ -69,7 +69,7 @@ function parseArgs(argv: string[]): CliOptions {
     throw new Error("Please provide --start in YYYY-MM format, e.g. --start 2026-01");
   }
   if (!endMonth || !/^\d{4}-\d{2}$/.test(endMonth)) {
-    throw new Error("Please provide --end in YYYY-MM format, e.g. --end 2026-05");
+    throw new Error("Please provide --end in YYYY-MM format, e.g. --end 2026-06");
   }
 
   const graphAmountUnit = argMap.get("graphAmountUnit") ?? "raw";
@@ -94,8 +94,8 @@ function parseArgs(argv: string[]): CliOptions {
   const [eYear, eMonth] = parseMonth(endMonth);
   const startDate = new Date(Date.UTC(sYear, sMonth - 1, 1));
   const endDate = new Date(Date.UTC(eYear, eMonth - 1, 1));
-  if (endDate < startDate) {
-    throw new Error("--end month must be greater than or equal to --start month");
+  if (endDate <= startDate) {
+    throw new Error("--end month must be greater than --start month because it is exclusive");
   }
 
   return {
@@ -259,12 +259,12 @@ function normalizeGraphAmount(value: string, amountUnit: "raw" | "token", decima
   return parseDecimalToScaledInt(value, decimals);
 }
 
-function monthListInclusive(startMonth: string, endMonth: string): string[] {
+function monthList(startMonth: string, endMonthExclusive: string): string[] {
   const out: string[] = [];
   let cursor = monthToDate(startMonth);
-  const end = monthToDate(endMonth);
+  const end = monthToDate(endMonthExclusive);
 
-  while (cursor <= end) {
+  while (cursor < end) {
     out.push(formatMonth(cursor));
     cursor = addMonths(cursor, 1);
   }
@@ -587,7 +587,7 @@ async function main(): Promise<void> {
 
   const opts = parseArgs(process.argv.slice(2));
 
-  const months = monthListInclusive(opts.startMonth, opts.endMonth);
+  const months = monthList(opts.startMonth, opts.endMonth);
   const dayIdsToQuery = new Set<number>();
 
   for (const month of months) {

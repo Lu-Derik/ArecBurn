@@ -23,11 +23,13 @@ npm install
 ```bash
 npm run calc -- --start 2026-01 --end 2026-05 (1-4月)
 npm run calc -- --start 2026-04 --end 2026-05 (4月)
+npm run calc -- --start 2026-05 --end 2026-06 (5月)
+
 ```
 
 参数说明：
 - `--start`：起始月份（含），格式 `YYYY-MM`
-- `--end`：结束月份（含），格式 `YYYY-MM`
+- `--end`：结束月份（不含），格式 `YYYY-MM`
 - `--endpoint`：GraphQL 子图地址，默认：
   - `https://api.studio.thegraph.com/query/44303/arec-graph/v0.3.13`
 - `--output`：输出目录，默认 `output`
@@ -46,7 +48,7 @@ npm run calc -- --start 2026-01 --end 2026-05 --graphAmountUnit token
 
 ## 4. 计算逻辑
 
-对每个月 `M`：
+对每个月 `M`（其中 `M` 满足 `start <= M < end`）：
 
 1. 查询 `M` 月初 dayId 的累计值。
 2. 查询 `M+1` 月初 dayId 的累计值。
@@ -110,7 +112,7 @@ npm run calc -- --start 2026-01 --end 2026-05 --graphAmountUnit token
 
 1. 报错 `No arecsnapshorts record found for day id ...`
 - 原因：该 dayId 在子图中没有对应快照。
-- 处理：缩小时间范围，或先确认子图该时间段是否完整。
+- 处理：确认 `--end` 是排除上界。例如 `--start 2026-05 --end 2026-06` 只计算 2026-05；如果子图当天快照尚未生成，也需要缩小时间范围或等待数据补齐。
 
 2. 报错 `Expected integer raw amount ...`
 - 原因：当前按 `raw` 解析，但子图返回了小数字符串。
